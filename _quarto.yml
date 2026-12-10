@@ -9,6 +9,16 @@ website:
         text: Home
       - href: midpoint_checkoff/midpoint.qmd
         text: Midpoint Report
+      - href: final_report/team.qmd
+        text: Meet the Team
+      - href: final_report/result.qmd
+        text: Results
+      - href: final_report/design_overview.qmd
+        text: Design Overview
+      - href: final_report/mcu.qmd
+        text: MCU
+      - href: final_report/fpga.qmd
+        text: FPGA
 
 format:
   html:

@@ -1,0 +1,33 @@
+---
+title: "Microcontroller Design Overview"
+about: 
+    template: jolla
+---
+
+## MCU overview
+
+The microcontroller is responsible to take in readings from the LIS3DH accelerometer and the button, converting motion input to the direction of spell casted, determining whether timeout happened, and communicating necessary display information to the FPGA. 
+
+The microcontroller has two sperate SPI communications set up. SPI 1 is used to communicate with the accelerometer. The accelerometer is configured to sample x, y, and z axis acceleration at 100 Hz. The microcontroller uses this reading in combination with the button input to determine the direction the user swinged in. 
+
+SPI 3 is used to communicate with the FPGA. The microcontroller sends all the information that is necessary for the FPGA to drive the display. This includes in the initialization stage sending in the sprite to be stored in FPGA's SPRAM unit and updates during the actual gameplay. These updates include the next spell direction generated from the TRNG unit, flags for button has been pressed, timeout happened, correct spell has been casted, and wrong spell has been casted. 
+
+## User input interpretation
+
+The user must press the button before each cast. Therefore, the microcontroller start reading accelerations from the accelerometer continuously after the the debounced button input goes to high. As an example, for an user input in the positive y direction starting from rest, the acceleration reading goes from zero to around 1500, then goes to around -3000 when the motion ends. Due to signal integrity issues, the accelerometer reading might jump to an extreme number at times. 
+
+To register the acceleration reading as a valid user input, the microcontroller must capture four consecutive acceleration reading that pass a set threshold in the specified direction, and then four consecutive acceleration readings that pass a higher threshold in the opposite direction. The design requires four consecutive accelerations to handle the signal integrity issue that was mentioned in the previous paragraph. 
+
+## Timeout logic
+
+The microcontroller uses TIM2 to enforce the five second round limit. The system clock runs on 80 MHz. With ARR set to 49999 and PSC set to 7999, time takes for timeout to happen is given by:
+
+$T_{timeout} = \frac{(ARR + 1)(PSC + 1)}{f_{clk}} = 5$ sec
+
+When interrupt triggers, the interrupt handler sets the time_up flag, which tells the main loop to send a timeout message to the FPGA and start the next round.
+
+## TRNG unit
+
+The True Random Number Generator on the microcontroller is responsible for generating the next required spell cast direction. The generated 32 bit random number is converted into a number between one to four, which can be directly mapped to one of the four directions. 
+
+
