@@ -1,0 +1,16 @@
+---
+title: "Design Overview"
+about: 
+    template: jolla
+---
+
+The high level block diagram of the design is shown in @fig-system_block.
+
+![Block Diagram of the Design](images/system_block.jpg){#fig-system_block}
+::: 
+
+The game logic is split into two parts. The game logic on the MCU is responsible for mapping the user motion into directional input and determining whether the correct spell is casted. The game logic on the FPGA is mainly responsible for tracking the score and life count, as well as determining whether the player won or lost the game.
+
+The FPGA is mainly in charge of driving the LED matrix display while the MCU is mainly in charge of interpreting the accelerometer input. The FPGA and MCU communicate through SPI connection.
+
+The MCU and FPGA tabs document the specific design of each in greater details. 
