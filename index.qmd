@@ -13,6 +13,9 @@ Also known as "a magic wand swinging game" according to Prof. Spencer.
 
 # Demo video
 
+![Game Instructions](final_report/images/game_instructions.jpg){#fig-instructions .lightbox}
+
+
 ![Demo Video of the project](final_report/images/demo.mp4)
 
 The game was fully functional and playable by the end of the semester. The demo video above shows a player successfully casting spells in the correct direction, and the game responding to both correct and incorrect spell casts.

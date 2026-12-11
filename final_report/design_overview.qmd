@@ -25,6 +25,8 @@ The MCU and FPGA tabs document the specific design of each in greater details.
 
 ## LIS3DH Accelerometer
 
+![Wand controller equipped with a button and the purple accelerometer.](images/wand.png){#fig-wand .lightbox}
+
 The accelerometer takes acceleration measurements in x, y and z axis. When the chip is facing up and the accelerometer is at rest, both x and y axis readings show values close to zero, while the z axis reading shows a value near 1000 due to gravitational acceleration. The accelerometer is attached to the wand controller to capture user motion of swinging the wand. 
 
 ## 64 x 64 RGB LED Matrix (HUB75)
@@ -43,3 +45,7 @@ The 64 x 64 RGB LED matrix is used to display all the game visuals and user inte
 | ICE40UP5K-SG48I FPGA | 1 | Included | ICE40UP5K-SG48I | Included with Ps kit |
 | STM32L432KCU MCU | 1 | Included | STM32L432KCU | Included with Ps kit |
 : Bill of Materials
+
+
+![Player view](images/player_view.png){#fig-player-view width=40%} 
+![Box internals](images/box.png){#fig-box width=50%} 
