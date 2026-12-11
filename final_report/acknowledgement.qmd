@@ -1,0 +1,9 @@
+---
+title: "Acknowledgement"
+about: 
+    template: jolla
+---
+
+## Acknowledgement
+
+We would like to thank Prof. Spencer and Prof. Brake for their guidance. We would also like to thank all the friends that show up to digital lab to provide mental support.

@@ -19,6 +19,8 @@ website:
         text: MCU
       - href: final_report/fpga.qmd
         text: FPGA
+      - href: final_report/acknowledgement.qmd
+        text: Acknowledgement
 
 format:
   html:
