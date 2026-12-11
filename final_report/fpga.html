@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>fpga – Wizard Portfolio</title>
+<title>FPGA Design Overview – Wizard Portfolio</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -40,12 +40,14 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -74,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -97,23 +128,11 @@ ul.task-list li input[type="checkbox"] {
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
     <a class="nav-link" href="../index.html"> 
-<span class="menu-text">Home</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../midpoint_checkoff/midpoint.html"> 
-<span class="menu-text">Midpoint Report</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../final_report/team.html"> 
-<span class="menu-text">Meet the Team</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../final_report/result.html"> 
-<span class="menu-text">Results</span></a>
+<span class="menu-text">Abstract &amp; Results</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../final_report/design_overview.html"> 
-<span class="menu-text">Design Overview</span></a>
+<span class="menu-text">Overview</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../final_report/mcu.html"> 
@@ -122,6 +141,18 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link active" href="../final_report/fpga.html" aria-current="page"> 
 <span class="menu-text">FPGA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../final_report/team.html"> 
+<span class="menu-text">Meet the Team</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../midpoint_checkoff/midpoint.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../final_report/acknowledgement.html"> 
+<span class="menu-text">Acknowledgements</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -134,28 +165,364 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+  <ul>
+  <li><a href="#fpga-overview" id="toc-fpga-overview" class="nav-link active" data-scroll-target="#fpga-overview">FPGA Overview</a></li>
+  <li><a href="#spi-communication-initial-sprite-loading-from-mcu" id="toc-spi-communication-initial-sprite-loading-from-mcu" class="nav-link" data-scroll-target="#spi-communication-initial-sprite-loading-from-mcu">SPI Communication &amp; Initial Sprite Loading from MCU</a>
+  <ul class="collapse">
+  <li><a href="#spi-gameplay-packet-format" id="toc-spi-gameplay-packet-format" class="nav-link" data-scroll-target="#spi-gameplay-packet-format">SPI Gameplay Packet Format</a></li>
+  </ul></li>
+  <li><a href="#game-logic-animation" id="toc-game-logic-animation" class="nav-link" data-scroll-target="#game-logic-animation">Game Logic &amp; Animation</a></li>
+  <li><a href="#spram-memory-management" id="toc-spram-memory-management" class="nav-link" data-scroll-target="#spram-memory-management">SPRAM Memory Management</a>
+  <ul class="collapse">
+  <li><a href="#spram-datapath-spram_datapath" id="toc-spram-datapath-spram_datapath" class="nav-link" data-scroll-target="#spram-datapath-spram_datapath">SPRAM Datapath (<code>spram_datapath</code>)</a></li>
+  <li><a href="#spram-controller-spram_controller" id="toc-spram-controller-spram_controller" class="nav-link" data-scroll-target="#spram-controller-spram_controller">SPRAM Controller (<code>spram_controller</code>)</a></li>
+  <li><a href="#spram-memory-map" id="toc-spram-memory-map" class="nav-link" data-scroll-target="#spram-memory-map">SPRAM Memory Map</a></li>
+  </ul></li>
+  <li><a href="#led-matrix-display-driver-hub75" id="toc-led-matrix-display-driver-hub75" class="nav-link" data-scroll-target="#led-matrix-display-driver-hub75">LED Matrix Display Driver (HUB75)</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="quarto-about-jolla">
+ <header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">FPGA Design Overview</h1>
+</div>
+<div class="quarto-title-meta">
+  </div>
+</header><main class="content" id="quarto-document-content">
+
+<section id="fpga-overview" class="level2">
+<h2 data-anchor-id="fpga-overview">FPGA Overview</h2>
+<p>The FPGA is responsible for translating the information received via SPI from the microcontroller into visual output on the LED matrix display. The new FPGA IP used is SPRAM to store sprite information. <a href="#fig-flow_chart" class="quarto-xref">Figure&nbsp;1</a> below is the simplified flow chart of the FPGA design.</p>
+<div id="fig-flow_chart" class="lightbox quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-flow_chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/fpga_top_easy.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: General Flow of Design (Tap to Expand)"><img src="images/fpga_top_easy.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flow_chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: General Flow of Design (Tap to Expand)
+</figcaption>
+</figure>
+</div>
+<p>Upon reset or initialization of the system, the FPGA receives sprite data from the microcontroller via SPI and stores it in SPRAM. SPRAM cannot be instantiated with data already in it, so the FPGA must receive the sprite data from the microcontroller at the beginning of the game. Once sprite data is loaded into SPRAM, the game can begin.</p>
+<p>The FPGA tracks the current state of the game, including the score and life count, and determines whether the player has won or lost the game. This information informs which sprites are read from SPRAM to make up the currently selected rows on the display, as controlled by the matrix display driver. The display driver uses the sprites’ pixel data to generate the appropriate signals for the HUB75 interface and the matrix’s shift registers. This allocation of responsibility allows for the necessary continuous driving of the display. See more on HUB75 LED Matrix displays in the <a href="../final_report/design_overview.html">Design Overview</a> page.</p>
+<p>In the following sections, we will go into more detail about the FPGA’s SPI communication with the microcontroller, the game logic and animation, SPRAM memory management, and the LED matrix display driver. The FPGA’s in-depth top-level RTL block diagram is shown in <a href="#fig-top_module" class="quarto-xref">Figure&nbsp;2</a>.</p>
+<div id="fig-top_module" class="lightbox quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-top_module-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/FPGA_Top_Module.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: General Flow of Design (Tap to Expand)"><img src="images/FPGA_Top_Module.jpg" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-top_module-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: General Flow of Design (Tap to Expand)
+</figcaption>
+</figure>
+</div>
+<p>The flow of information generally follows the same path as the simplified flow chart in <a href="#fig-flow_chart" class="quarto-xref">Figure&nbsp;1</a>, modules are color coded according to their general function. (Note: purple and yellow seem to not show on certain screens.)</p>
+</section>
+<section id="spi-communication-initial-sprite-loading-from-mcu" class="level2">
+<h2 data-anchor-id="spi-communication-initial-sprite-loading-from-mcu">SPI Communication &amp; Initial Sprite Loading from MCU</h2>
+<ol type="1">
+<li><p>Since SPRAM blocks are volatile and cannot be initialized with data, the FPGA must receive sprite data from the microcontroller at the beginning of the game. The FPGA receives sprite data in 8 bit packets from the microcontroller via SPI communication. The SPI communication is handled by the <code>sprite_spi_loader</code> module, which receives 8-bit packets from the microcontroller that contain sprite memory address and data information. It builds 16 bit words of the sprite data to store them in SPRAM.</p></li>
+<li><p>To ensure that power has stabilized upon a reset or initialization and that the SPRAM is ready, the module <code>pwr_rst</code> starts a counter upon reset or initialization. The counter counts to a set value, and when the count is complete, it releases the internal reset signal to the other modules and allows for SPRAM initial data load to begin.</p></li>
+<li><p>The <code>rise_edge_sync</code> module handles chip select edge detection and synchronization to ensure that data is received correctly, and allows the other modules to know when a new SPI packet is recieved.</p></li>
+<li><p>Once the sprite data is loaded into SPRAM, the game can begin. Once the game begins, the module <code>fpga_spi</code> handles the SPI communication with the microcontroller and processes the received data. The FPGA will then receive information from the microcontroller about the current state of the game, including the next spell direction generated from the TRNG unit, flags for button has been pressed, timeout happened, correct spell has been casted, and wrong spell has been casted. This information is used to determine which sprites are read from SPRAM to make up the currently selected rows on the display.</p></li>
+</ol>
+<section id="spi-gameplay-packet-format" class="level3">
+<h3 data-anchor-id="spi-gameplay-packet-format">SPI Gameplay Packet Format</h3>
+<p>During gameplay, the MCU transmits a single 8-bit packet (<code>packet[7:0]</code>, MSB first) over SPI3 at the end of each round to communicate the round outcome and the next required spell direction:</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>View SPI Gameplay Packet Bit Layout &amp; Field Definitions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="tbl-packet-layout" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-packet-layout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: SPI Gameplay Packet Bit Layout
+</figcaption>
+<div aria-describedby="tbl-packet-layout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Bit 7</th>
+<th style="text-align: center;">Bit 6</th>
+<th style="text-align: center;">Bit 5</th>
+<th style="text-align: center;">Bit 4</th>
+<th style="text-align: center;">Bit 3</th>
+<th style="text-align: center;">Bit 2</th>
+<th style="text-align: center;">Bit 1</th>
+<th style="text-align: center;">Bit 0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>0</code> (Unused)</td>
+<td style="text-align: center;"><code>0</code> (Unused)</td>
+<td style="text-align: center;"><code>button</code></td>
+<td style="text-align: center;"><code>arrow_dir[1]</code></td>
+<td style="text-align: center;"><code>arrow_dir[0]</code></td>
+<td style="text-align: center;"><code>time_out</code></td>
+<td style="text-align: center;"><code>wrong</code></td>
+<td style="text-align: center;"><code>right</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="tbl-packet-fields" class="quarto-float quarto-figure quarto-figure-center" data-tbl-colwidths="[18,22,60]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-packet-fields-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: SPI Gameplay Packet Field Definitions
+</figcaption>
+<div aria-describedby="tbl-packet-fields-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 22%">
+<col style="width: 60%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Bit(s)</th>
+<th style="text-align: left;">Field</th>
+<th style="text-align: left;">Description &amp; FPGA Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>packet[7:6]</code></td>
+<td style="text-align: left;">Unused</td>
+<td style="text-align: left;">Reserved; always driven <code>0</code> by the MCU.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>packet[5]</code></td>
+<td style="text-align: left;"><code>button</code></td>
+<td style="text-align: left;"><code>1</code> when the wand button is pressed to initiate a cast.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>packet[4:3]</code></td>
+<td style="text-align: left;"><code>arrow_dir</code></td>
+<td style="text-align: left;">2-bit encoding (<code>FPGA_DIR_*</code>) specifying the next spell direction to display.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>packet[2]</code></td>
+<td style="text-align: left;"><code>time_out</code></td>
+<td style="text-align: left;"><code>1</code> if the 5-second round timer expired (<code>life_count - 1</code>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>packet[1]</code></td>
+<td style="text-align: left;"><code>wrong</code></td>
+<td style="text-align: left;"><code>1</code> if the player cast an incorrect direction (<code>life_count</code> unchanged; triggers <code>wrong_flash</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>packet[0]</code></td>
+<td style="text-align: left;"><code>right</code></td>
+<td style="text-align: left;"><code>1</code> if the player cast the matching spell in time (<code>score + 1</code>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On the very first round, the MCU sends the initial <code>arrow_dir</code> in <code>packet[4:3]</code> with all result flags (<code>packet[2:0]</code>) cleared to <code>0</code>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="game-logic-animation" class="level2">
+<h2 data-anchor-id="game-logic-animation">Game Logic &amp; Animation</h2>
+<ol type="1">
+<li><p>Game logic module (<code>game_logic</code>) is implemented to track the player’s score (in two digits: tens and ones, <code>score_tens</code> and <code>score_ones</code>) and the player’s remaining lives (<code>life_count</code>, 3 bits). The FPGA determines whether the player has won or lost the game based on these values, asserting <code>game_over_win</code>, <code>game_over_lose</code>, and <code>new_game</code> signals to control screen transitions.</p></li>
+<li><p>For visual feedback and animation, the FPGA uses a <code>flash_timer</code> module signal to trigger a brief red flash on the display when the player casts an incorrect spell. The <code>ghost_animator</code> module controls the animation of a ghost sprite that moves across the screen, providing a dynamic visual element during gameplay. The module cycles through predefined frames of the ghost sprite stored in SPRAM and moves the sprite horizontally until the next round begins.</p></li>
+</ol>
+</section>
+<section id="spram-memory-management" class="level2">
+<h2 data-anchor-id="spram-memory-management">SPRAM Memory Management</h2>
+<p>A controller-datapath architecture (<code>spram_controller</code> and <code>spram_datapath</code>) is used to manage the Lattice Radiant <code>SP256K</code> single-port SRAM (SPRAM) primitive (16K <span class="math inline">\(\times\)</span> 16-bit). Because SPRAM has a single 16-bit data output bus (<code>DO</code>) and a 1-clock-cycle synchronous read latency, only one 16-bit word can be retrieved per read cycle. To supply <code>pixel_assembler</code> with all sprite row slices simultaneously during a display scan, the subsystem uses a two-stage register pipeline that prefetches and latches every required sprite slice whenever <code>row_addr</code> advances.</p>
+<section id="spram-datapath-spram_datapath" class="level3">
+<h3 data-anchor-id="spram-datapath-spram_datapath">SPRAM Datapath (<code>spram_datapath</code>)</h3>
+<div id="fig-spram_dp" class="lightbox quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spram_dp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/spram_datapath.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: SPRAM Datapath (Tap to Expand)"><img src="images/spram_datapath.jpg" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spram_dp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: SPRAM Datapath (Tap to Expand)
+</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><p><strong>Memory Interface (<code>u_spram</code>):</strong> Connects the 14-bit address (<code>addr</code>), 16-bit write data (<code>data_in</code>), and write-enable (<code>init_we</code>) directly to the SPRAM block.</p></li>
+<li><p><strong>Stage 1 — Slice Staging Registers:</strong> As the controller steps through SPRAM addresses for the current row-pair, individual enable signals (<code>pixel_ff_en[6:0]</code> and <code>face_ff_en[7:0]</code>) capture each 16-bit <code>rdata</code> word into dedicated staging flip-flops:</p>
+<ul>
+<li><strong>Gameplay Sprites:</strong> <code>tens_stage</code> (3-bit), <code>ones_stage</code> (3-bit), <code>life_stage</code> (3-bit), <code>arrow_stage</code> (16-bit), and <code>ghost_stage</code> (16-bit) each capture a single row slice. Because the wizard/cat sprite is 20 pixels wide, its row is split across two 16-bit SPRAM words and captured sequentially into <code>cat0_stage</code> (leftmost 4 pixels) and <code>cat1_stage</code> (rightmost 16 pixels).</li>
+<li><strong>Game-Over Screens:</strong> The <span class="math inline">\(64 \times 64\)</span> win and lose screens span 64 pixels per row across both the top and bottom halves of the matrix. <code>g_face_stage</code> instantiates eight 16-bit registers (<code>face_stage[127:0]</code>) to hold four 16-bit words (<code>q0</code>–<code>q3</code>) for the top-half row and four words for the bottom-half row.</li>
+</ul></li>
+<li><p><strong>Stage 2 — Row Commit:</strong> Once all reads for the current row-pair complete, <code>fully_loaded_en</code> pulses for one cycle to latch all staged slices simultaneously into the output registers (<code>u_row_commit_ff</code> and <code>u_face_commit_ff</code>). This ensures <code>pixel_assembler</code> sees stable, glitch-free row data for the entire duration of the row scan.</p></li>
+</ol>
+</section>
+<section id="spram-controller-spram_controller" class="level3">
+<h3 data-anchor-id="spram-controller-spram_controller">SPRAM Controller (<code>spram_controller</code>)</h3>
+<div id="fig-spram_ctrl" class="lightbox quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spram_ctrl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/spram_controller.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: SPRAM Controller (Tap to Expand)"><img src="images/spram_controller.jpg" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spram_ctrl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: SPRAM Controller (Tap to Expand)
+</figcaption>
+</figure>
+</div>
+<p>The <code>spram_controller</code> module is a 3-state finite state machine (FSM) that coordinates boot-time sprite loading and per-row prefetch bursts:</p>
+<ol type="1">
+<li><p><strong><code>S0_WAIT</code> (Power-Up Settling):</strong> Holds control signals idle for 16 clock cycles after <code>nrst</code> deasserts to ensure the SPRAM block is ready before writes begin.</p></li>
+<li><p><strong><code>S1_INIT</code> (SPI Sprite Initialization):</strong> this state recieves sprite data from the MCU and writes it into SPRAM. Once all the sprites are loaded in, <code>load_done</code> is asserted to indicate that the initialization is complete and the FSM transitions to <code>S2_READ</code>. The controller asserts <code>init_done</code> to inform the rest of the system that the SPRAM is ready for gameplay (and to enable display output).</p></li>
+<li><p><strong><code>S2_READ</code> (Per-Row Prefetch Loop):</strong> Because SPRAM outputs valid read data one clock cycle after an address is presented, the controller alternates between setting <code>addr</code> on odd counts and pulsing the corresponding staging flip-flop enable on even counts:</p></li>
+</ol>
+<ul>
+<li><strong>Gameplay Mode (<code>15</code> cycles):</strong> Sequentially fetches each sprite by first passing in the address to SPRAM, and then enabling the specific staging flip-flop before finally pulsing <code>fully_loaded_en</code> once done.</li>
+<li><strong>Win / Lose Screen Mode (<code>17</code> cycles):</strong> When <code>game_over_win</code> or <code>game_over_lose</code> is asserted, the controller switches to fetching eight 16-bit words to cover the whole screen, pulsing <code>fully_loaded_en</code> on cycle the final cycle of the burst.</li>
+</ul>
+</section>
+<section id="spram-memory-map" class="level3">
+<h3 data-anchor-id="spram-memory-map">SPRAM Memory Map</h3>
+<p>Addresses are constructed via bit-concatenation without multipliers so each sprite’s base offset, animation frame, and row index map directly to a 14-bit SPRAM address:</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>View SPRAM Address Format &amp; Memory Allocation Table
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="tbl-spram-map" class="quarto-float quarto-figure quarto-figure-center" data-tbl-colwidths="[18,32,16,10,24]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-spram-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: SPRAM Sprite Address Allocation
+</figcaption>
+<div aria-describedby="tbl-spram-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 32%">
+<col style="width: 16%">
+<col style="width: 10%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sprite / Asset</th>
+<th style="text-align: left;">Address Format (<code>addr[13:0]</code>)</th>
+<th style="text-align: left;">Address Range</th>
+<th style="text-align: center;">Words / Row</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Digits (<code>0</code>–<code>9</code>)</strong></td>
+<td style="text-align: left;"><code>{7'd0, digit[3:0], digit_row[2:0]}</code></td>
+<td style="text-align: left;"><code>0x000</code> – <code>0x04F</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><span class="math inline">\(3 \times 5\)</span> score and life numerals (bits <code>[2:0]</code> used)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Arrows (<code>0</code>–<code>3</code>)</strong></td>
+<td style="text-align: left;"><code>{7'b1, 1'b0, arrow_dir[1:0], arrow_row[3:0]}</code></td>
+<td style="text-align: left;"><code>0x080</code> – <code>0x0BF</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><span class="math inline">\(12 \times 12\)</span> directional spell prompts (bits <code>[11:0]</code> used)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Ghost Sprite</strong></td>
+<td style="text-align: left;"><code>{5'd0, 1'b1, 1'b0, ghost_frame, ghost_row[4:0], 1'b1}</code></td>
+<td style="text-align: left;"><code>0x100</code> – <code>0x17F</code></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">2-frame animated ghost (16 pixels wide)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Wizard / Cat Sprite</strong></td>
+<td style="text-align: left;"><code>{5'd0, 1'b1, 1'b1, cat_frame, cat_row[4:0], h}</code></td>
+<td style="text-align: left;"><code>0x180</code> – <code>0x1FF</code></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">2-frame animated character (<code>h=0</code> left 4 px, <code>h=1</code> right 16 px)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Lose Screen (<code>64x64</code>)</strong></td>
+<td style="text-align: left;"><code>{4'd0, 2'b10, half, row_addr[4:0], q[1:0]}</code></td>
+<td style="text-align: left;"><code>0x200</code> – <code>0x2FF</code></td>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;">Full-screen game-over graphic (<code>q = 0..3</code>, 4 top + 4 bottom)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Win Screen (<code>64x64</code>)</strong></td>
+<td style="text-align: left;"><code>{4'd0, 2'b11, half, row_addr[4:0], q[1:0]}</code></td>
+<td style="text-align: left;"><code>0x300</code> – <code>0x3FF</code></td>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;">Full-screen victory graphic (<code>q = 0..3</code>, 4 top + 4 bottom)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="led-matrix-display-driver-hub75" class="level2">
+<h2 data-anchor-id="led-matrix-display-driver-hub75">LED Matrix Display Driver (HUB75)</h2>
+<ol type="1">
+<li><p>The <code>pixel_assembler</code> module recieves the sprite data for the currently selected rows of the matrix andassembles the pixel data for the HUB75 interface. This module is purely combinational. It produces 2 pixel RGB values (one top and one on the bottom half) to feed into the matrix display driver.</p></li>
+<li><p>The <code>matrix_driver</code> module uses a 3 MHz clock to shift in pixel data, latch it, and control the output enable signal to display the selected rows. The module continuously cycles through all 32 row pairs to maintain the display.</p></li>
+</ol>
+<p>See more on HUB75 LED Matrix displays in the <a href="../final_report/design_overview.html">Design Overview</a> page.</p>
+<div id="fig-win-frame" class="lightbox quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-win-frame-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/win_frame_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Win Frame shown on the LED Matrix"><img src="images/win_frame_matrix.png" class="img-fluid figure-img" style="width:30.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-win-frame-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Win Frame shown on the LED Matrix
+</figcaption>
+</figure>
+</div>
 
 
-
-
-
-
-
-</main> <!-- /main -->
+</section>
+</main>  
+</div>
+ <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    const icon = "";
-    const anchorJS = new window.AnchorJS();
-    anchorJS.options = {
-      placement: 'right',
-      icon: icon
-    };
-    anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     
@@ -548,6 +915,38 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

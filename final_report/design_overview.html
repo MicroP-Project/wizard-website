@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Design Overview – Wizard Portfolio</title>
+<title>Overview – Wizard Portfolio</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -45,6 +45,9 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -73,11 +76,40 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
 
-<body class="nav-fixed fullcontent quarto-light">
+<body class="nav-fixed quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -96,23 +128,11 @@ ul.task-list li input[type="checkbox"] {
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
     <a class="nav-link" href="../index.html"> 
-<span class="menu-text">Home</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../midpoint_checkoff/midpoint.html"> 
-<span class="menu-text">Midpoint Report</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../final_report/team.html"> 
-<span class="menu-text">Meet the Team</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../final_report/result.html"> 
-<span class="menu-text">Results</span></a>
+<span class="menu-text">Abstract &amp; Results</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link active" href="../final_report/design_overview.html" aria-current="page"> 
-<span class="menu-text">Design Overview</span></a>
+<span class="menu-text">Overview</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../final_report/mcu.html"> 
@@ -121,6 +141,18 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="../final_report/fpga.html"> 
 <span class="menu-text">FPGA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../final_report/team.html"> 
+<span class="menu-text">Meet the Team</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../midpoint_checkoff/midpoint.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../final_report/acknowledgement.html"> 
+<span class="menu-text">Acknowledgements</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -133,32 +165,124 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+  <ul>
+  <li><a href="#new-hardware-used" id="toc-new-hardware-used" class="nav-link active" data-scroll-target="#new-hardware-used">New Hardware used</a>
+  <ul class="collapse">
+  <li><a href="#lis3dh-accelerometer" id="toc-lis3dh-accelerometer" class="nav-link" data-scroll-target="#lis3dh-accelerometer">LIS3DH Accelerometer</a></li>
+  <li><a href="#x-64-rgb-led-matrix-hub75" id="toc-x-64-rgb-led-matrix-hub75" class="nav-link" data-scroll-target="#x-64-rgb-led-matrix-hub75">64 x 64 RGB LED Matrix (HUB75)</a></li>
+  </ul></li>
+  <li><a href="#bill-of-materials-bom" id="toc-bill-of-materials-bom" class="nav-link" data-scroll-target="#bill-of-materials-bom">Bill of Materials (BOM)</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
 <div class="quarto-about-jolla">
  <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Design Overview</h1>
+<h1 class="title">Overview</h1>
 </div>
 <div class="quarto-title-meta">
   </div>
 </header><main class="content" id="quarto-document-content">
-<p>The high level block diagram of the design is shown in <a href="#fig-system_block" class="quarto-xref">Figure&nbsp;1</a>.</p>
-<div id="fig-system_block" class="quarto-float quarto-figure quarto-figure-center">
+
+<div id="fig-fun_game" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fun_game-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/fun_game.jpg" class="img-fluid figure-img" style="width:70.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fun_game-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Users having fun with the game!
+</figcaption>
+</figure>
+</div>
+<p>The source code for the project can be found in the associated <a href="https://github.com/MicroP-Project/wizard">Github repository</a>.</p>
+<p>The high level block diagram of the design is shown in <a href="#fig-system_block" class="quarto-xref">Figure&nbsp;2</a>.</p>
+<div id="fig-system_block" class="lightbox quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-system_block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/system_block.jpg" class="img-fluid figure-img">
+<a href="images/system_block.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;2: Block Diagram of the Design"><img src="images/system_block.jpg" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-system_block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Block Diagram of the Design
+Figure&nbsp;2: Block Diagram of the Design
 </figcaption>
 </figure>
 </div>
 <p>The game logic is split into two parts. The game logic on the MCU is responsible for mapping the user motion into directional input and determining whether the correct spell is casted. The game logic on the FPGA is mainly responsible for tracking the score and life count, as well as determining whether the player won or lost the game.</p>
 <p>The FPGA is mainly in charge of driving the LED matrix display while the MCU is mainly in charge of interpreting the accelerometer input. The FPGA and MCU communicate through SPI connection.</p>
+<p>The schematic of the design is shown in <a href="#fig-schematic" class="quarto-xref">Figure&nbsp;3</a>.</p>
+<div id="fig-schematic" class="lightbox quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-schematic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/schematic.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;3: Schematic of the Design"><img src="images/schematic.jpg" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Schematic of the Design
+</figcaption>
+</figure>
+</div>
 <p>The MCU and FPGA tabs document the specific design of each in greater details.</p>
+<section id="new-hardware-used" class="level1">
+<h1>New Hardware used</h1>
+<section id="lis3dh-accelerometer" class="level2">
+<h2 data-anchor-id="lis3dh-accelerometer">LIS3DH Accelerometer</h2>
+<p>The accelerometer takes acceleration measurements in x, y and z axis. When the chip is facing up and the accelerometer is at rest, both x and y axis readings show values close to zero, while the z axis reading shows a value near 1000 due to gravitational acceleration. The accelerometer is attached to the wand controller to capture user motion of swinging the wand.</p>
+</section>
+<section id="x-64-rgb-led-matrix-hub75" class="level2">
+<h2 data-anchor-id="x-64-rgb-led-matrix-hub75">64 x 64 RGB LED Matrix (HUB75)</h2>
+<p><a href="images/win_frame_matrix.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Win Frame shown on the LED Matrix"><img src="images/win_frame_matrix.png" id="fig-win-frame" class="img-fluid" style="width:30.0%" alt="Win Frame shown on the LED Matrix"></a> <a href="images/matrix_backside.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Backside of the LED Matrix"><img src="images/matrix_backside.png" id="fig-matrix-backside" class="img-fluid" style="width:40.0%" alt="Backside of the LED Matrix"></a></p>
+<p>The 64 x 64 RGB LED matrix is used to display all the game visuals and user interface elements, powered by an external 5V DC supply. Because the LED matrix doesn’t possess internal frame memory, the FPGA must be continuously refreshed to maintain the display. The display is driven by the FPGA through a 16-pin HUB75 interface consisting of 2 ground pins and 14 active logic signals: six color lines (<code>R1</code>, <code>G1</code>, <code>B1</code> for the top half; <code>R2</code>, <code>G2</code>, <code>B2</code> for the bottom half), five row-select address pins (<code>A</code>–<code>E</code>), and three control signals (<code>CLK</code>, <code>LAT</code>, and active-low <code>OE</code>). The panel operates in 1/32 scan mode, updating two rows simultaneously (row <span class="math inline">\(n\)</span> in rows 0–31 and row <span class="math inline">\(n+32\)</span> in rows 32–63) at at time. When a row pair is selected, each pixel’s rgb information is shifted into the matrix row according to a shift clock generated by the FPGA. Once fully shifted, the pixel data is latched into the matrix and the two rows are displayed. The FPGA must continuously cycle through all 32 row pairs to maintain the display.</p>
+</section>
+</section>
+<section id="bill-of-materials-bom" class="level1">
+<h1>Bill of Materials (BOM)</h1>
+<table class="caption-top table">
+<caption>Bill of Materials</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Item</th>
+<th style="text-align: center;">Quantity</th>
+<th style="text-align: center;">Price</th>
+<th style="text-align: left;">Part number</th>
+<th style="text-align: left;">notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://www.amazon.com/dp/B0F31TZY6Q?lv=shuf&amp;channelId=500&amp;plpRedirect=mhFallback">64x64 RGB LED Matrix</a></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">42.89</td>
+<td style="text-align: left;">RGB-Matrix-P3.0-64x64</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://pages.hmc.edu/harris/class/e85/LIS3DH.pdf">Accelerometer</a></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">NA</td>
+<td style="text-align: left;">LIS3DH</td>
+<td style="text-align: left;">HMC stockroom</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ICE40UP5K-SG48I FPGA</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">Included</td>
+<td style="text-align: left;">ICE40UP5K-SG48I</td>
+<td style="text-align: left;">Included with Ps kit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">STM32L432KCU MCU</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">Included</td>
+<td style="text-align: left;">STM32L432KCU</td>
+<td style="text-align: left;">Included with Ps kit</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 </main>  
 </div>
  <!-- /main -->
@@ -556,6 +680,38 @@ Figure&nbsp;1: Block Diagram of the Design
   });
   </script>
 </div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

@@ -1,1 +1,51 @@
 /* css styles */
+
+/* Left-align main page content while keeping the top profile header centered */
+main p,
+main h1,
+main h2,
+main h3,
+main ul,
+main ol,
+main table {
+  text-align: left !important;
+}
+
+.about-header,
+.about-header * {
+  text-align: center !important;
+}
+
+/* Team page social links (matches Quarto's jolla about-page buttons) */
+.social-links {
+  margin-top: 0.75em;
+}
+
+/* Pandoc wraps the links in a <p>, so the flex layout goes on it */
+.social-links p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  margin: 0;
+}
+
+.social-link {
+  font-size: 0.8em;
+  padding: 0.25em 0.5em;
+  text-align: center;
+  border: solid 1px;
+  border-radius: 4px;
+  color: rgb(98, 109, 120);
+  text-decoration: none;
+}
+
+.social-link:hover,
+.social-link:focus {
+  color: #2761e3;
+  text-decoration: none;
+}
+
+.social-link i.bi {
+  margin-right: 0.15em;
+}
+
