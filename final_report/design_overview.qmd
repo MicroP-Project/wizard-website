@@ -3,6 +3,7 @@ title: "Design Overview"
 about: 
     template: jolla
 ---
+The source code for the project can be found in the associated [Github repository](https://github.com/MicroP-Project/wizard).
 
 The high level block diagram of the design is shown in @fig-system_block.
 
@@ -17,3 +18,11 @@ The schematic of the design is shown in @fig-schematic.
 ![Schematic of the Design](images/schematic.jpg){#fig-schematic}
 
 The MCU and FPGA tabs document the specific design of each in greater details. 
+
+# New Hardware used
+
+## LIS3DH Accelerometer
+
+The accelerometer takes acceleration measurements in x, y and z axis. When the chip is facing up and the accelerometer is at rest, both x and y axis readings show values close to zero, while the z axis reading shows a value near 1000 due to gravitational acceleration. The accelerometer is attached to the wand controller to capture user motion of swinging the wand. 
+
+## 64 x 64 LED matrix
