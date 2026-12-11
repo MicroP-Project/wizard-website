@@ -109,7 +109,7 @@
     "href": "final_report/design_overview.html#lis3dh-accelerometer",
     "title": "Overview",
     "section": "LIS3DH Accelerometer",
-    "text": "LIS3DH Accelerometer\nThe accelerometer takes acceleration measurements in x, y and z axis. When the chip is facing up and the accelerometer is at rest, both x and y axis readings show values close to zero, while the z axis reading shows a value near 1000 due to gravitational acceleration. The accelerometer is attached to the wand controller to capture user motion of swinging the wand."
+    "text": "LIS3DH Accelerometer\n\n\n\n\n\n\nFigure 4: Wand controller equipped with a button and the purple accelerometer.\n\n\n\nThe accelerometer takes acceleration measurements in x, y and z axis. When the chip is facing up and the accelerometer is at rest, both x and y axis readings show values close to zero, while the z axis reading shows a value near 1000 due to gravitational acceleration. The accelerometer is attached to the wand controller to capture user motion of swinging the wand."
   },
   {
     "objectID": "final_report/design_overview.html#x-64-rgb-led-matrix-hub75",
@@ -158,6 +158,6 @@
     "href": "index.html",
     "title": "Wizard Academy Portfolio",
     "section": "",
-    "text": "THIS IS A SIGN TO BE A WIZARD\n\nAbstract\nWizard Academy (inspired by Halloween 2016 Google Doodle game) is an interactive game in which the player uses a motion-sensing wand to protect a wizard cat from an approaching ghost. A 64 × 64 RGB LED matrix displays the ghost, the cat, and an arrow that tells the player which way to move the wand. The player has five seconds to cast a spell by pressing down the button on the wand and waving the wand in the indicated direction. Each successful spell earns one point, and each ghost that reaches the cat costs one life. The player wins by reaching 42 points and loses when no lives remain.\nAlso known as “a magic wand swinging game” according to Prof. Spencer.\n\n\nDemo video\n\n\nVideo\nDemo Video of the project\n\n\nThe game was fully functional and playable by the end of the semester. The demo video above shows a player successfully casting spells in the correct direction, and the game responding to both correct and incorrect spell casts."
+    "text": "THIS IS A SIGN TO BE A WIZARD\n\nAbstract\nWizard Academy (inspired by Halloween 2016 Google Doodle game) is an interactive game in which the player uses a motion-sensing wand to protect a wizard cat from an approaching ghost. A 64 × 64 RGB LED matrix displays the ghost, the cat, and an arrow that tells the player which way to move the wand. The player has five seconds to cast a spell by pressing down the button on the wand and waving the wand in the indicated direction. Each successful spell earns one point, and each ghost that reaches the cat costs one life. The player wins by reaching 42 points and loses when no lives remain.\nAlso known as “a magic wand swinging game” according to Prof. Spencer.\n\n\nDemo video\n\n\n\n\n\n\nFigure 1: Game Instructions\n\n\n\n\n\nVideo\nDemo Video of the project\n\n\nThe game was fully functional and playable by the end of the semester. The demo video above shows a player successfully casting spells in the correct direction, and the game responding to both correct and incorrect spell casts."
   }
 ]
