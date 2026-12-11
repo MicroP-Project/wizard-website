@@ -6,21 +6,19 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Home
-      - href: midpoint_checkoff/midpoint.qmd
-        text: Midpoint Report
-      - href: final_report/team.qmd
-        text: Meet the Team
-      - href: final_report/result.qmd
-        text: Results
+        text: Abstract & Results
       - href: final_report/design_overview.qmd
-        text: Design Overview
+        text: Overview
       - href: final_report/mcu.qmd
         text: MCU
       - href: final_report/fpga.qmd
         text: FPGA
+      - href: final_report/team.qmd
+        text: Meet the Team
+      - href: midpoint_checkoff/midpoint.qmd
+        text: Midpoint Report
       - href: final_report/acknowledgement.qmd
-        text: Acknowledgement
+        text: Acknowledgements
 
 format:
   html:

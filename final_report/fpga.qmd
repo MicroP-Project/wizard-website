@@ -1,0 +1,124 @@
+---
+title: "FPGA Design Overview"
+about: 
+    template: jolla
+---
+
+## FPGA Overview
+
+The FPGA is responsible for translating the information received via SPI from the microcontroller into visual output on the LED matrix display. The new FPGA IP used is SPRAM to store sprite information. @fig-flow_chart below is the simplified flow chart of the FPGA design. 
+
+![General Flow of Design  (Tap to Expand)](images/fpga_top_easy.png){#fig-flow_chart .lightbox}
+
+Upon reset or initialization of the system, the FPGA receives sprite data from the microcontroller via SPI and stores it in SPRAM. SPRAM cannot be instantiated with data already in it, so the FPGA must receive the sprite data from the microcontroller at the beginning of the game. Once sprite data is loaded into SPRAM, the game can begin.
+
+The FPGA tracks the current state of the game, including the score and life count, and determines whether the player has won or lost the game. This information informs which sprites are read from SPRAM to make up the currently selected rows on the display, as controlled by the matrix display driver. The display driver uses the sprites' pixel data to generate the appropriate signals for the HUB75 interface and the matrix's shift registers. This allocation of responsibility allows for the necessary continuous driving of the display. See more on HUB75 LED Matrix displays in the [Design Overview](design_overview.qmd) page.
+
+In the following sections, we will go into more detail about the FPGA's SPI communication with the microcontroller, the game logic and animation, SPRAM memory management, and the LED matrix display driver. The FPGA's in-depth top-level RTL block diagram is shown in @fig-top_module.
+
+![General Flow of Design  (Tap to Expand)](images/FPGA_Top_Module.jpg){#fig-top_module .lightbox}
+
+The flow of information generally follows the same path as the simplified flow chart in @fig-flow_chart, modules are color coded according to their general function. (Note: purple and yellow seem to not show on certain screens.)
+
+## SPI Communication & Initial Sprite Loading from MCU
+
+1. Since SPRAM blocks are volatile and cannot be initialized with data, the FPGA must receive sprite data from the microcontroller at the beginning of the game. The FPGA receives sprite data in 8 bit packets from the microcontroller via SPI communication. The SPI communication is handled by the `sprite_spi_loader` module, which receives 8-bit packets from the microcontroller  that contain sprite memory address and data information. It builds 16 bit words of the sprite data to store them in SPRAM. 
+
+2. To ensure that power has stabilized upon a reset or initialization and that the SPRAM is ready, the module `pwr_rst` starts a counter upon reset or initialization. The counter counts to a set value, and when the count is complete, it releases the internal reset signal to the other modules and allows for SPRAM initial data load to begin.
+
+3. The `rise_edge_sync` module handles chip select edge detection and synchronization to ensure that data is received correctly, and allows the other modules to know when a new SPI packet is recieved.
+
+4. Once the sprite data is loaded into SPRAM, the game can begin. Once the game begins, the module `fpga_spi` handles the SPI communication with the microcontroller and processes the received data. The FPGA will then receive information from the microcontroller about the current state of the game, including the next spell direction generated from the TRNG unit, flags for button has been pressed, timeout happened, correct spell has been casted, and wrong spell has been casted. This information is used to determine which sprites are read from SPRAM to make up the currently selected rows on the display.
+
+### SPI Gameplay Packet Format
+
+During gameplay, the MCU transmits a single 8-bit packet (`packet[7:0]`, MSB first) over SPI3 at the end of each round to communicate the round outcome and the next required spell direction:
+
+::: {.callout-note collapse="true"}
+## View SPI Gameplay Packet Bit Layout & Field Definitions
+
+| Bit 7 | Bit 6 | Bit 5 | Bit 4 | Bit 3 | Bit 2 | Bit 1 | Bit 0 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `0` (Unused) | `0` (Unused) | `button` | `arrow_dir[1]` | `arrow_dir[0]` | `time_out` | `wrong` | `right` |
+
+: SPI Gameplay Packet Bit Layout {#tbl-packet-layout}
+
+| Bit(s) | Field | Description & FPGA Action |
+| :--- | :--- | :--- |
+| `packet[7:6]` | Unused | Reserved; always driven `0` by the MCU. |
+| `packet[5]` | `button` | `1` when the wand button is pressed to initiate a cast. |
+| `packet[4:3]` | `arrow_dir` | 2-bit encoding (`FPGA_DIR_*`) specifying the next spell direction to display. |
+| `packet[2]` | `time_out` | `1` if the 5-second round timer expired (`life_count - 1`). |
+| `packet[1]` | `wrong` | `1` if the player cast an incorrect direction (`life_count` unchanged; triggers `wrong_flash`). |
+| `packet[0]` | `right` | `1` if the player cast the matching spell in time (`score + 1`). |
+
+: SPI Gameplay Packet Field Definitions {#tbl-packet-fields tbl-colwidths="[18,22,60]"}
+
+On the very first round, the MCU sends the initial `arrow_dir` in `packet[4:3]` with all result flags (`packet[2:0]`) cleared to `0`.
+:::
+
+## Game Logic & Animation
+
+1. Game logic module (`game_logic`) is implemented to track the player's score (in two digits: tens and ones, `score_tens` and `score_ones`) and the player's remaining lives (`life_count`, 3 bits). The FPGA determines whether the player has won or lost the game based on these values, asserting `game_over_win`, `game_over_lose`, and `new_game` signals to control screen transitions.
+
+2. For visual feedback and animation, the FPGA uses a `flash_timer` module signal to trigger a brief red flash on the display when the player casts an incorrect spell. The `ghost_animator` module controls the animation of a ghost sprite that moves across the screen, providing a dynamic visual element during gameplay. The module cycles through predefined frames of the ghost sprite stored in SPRAM and moves the sprite horizontally until the next round begins.
+
+## SPRAM Memory Management 
+
+A controller-datapath architecture (`spram_controller` and `spram_datapath`) is used to manage the Lattice Radiant `SP256K` single-port SRAM (SPRAM) primitive (16K $\times$ 16-bit). Because SPRAM has a single 16-bit data output bus (`DO`) and a 1-clock-cycle synchronous read latency, only one 16-bit word can be retrieved per read cycle. To supply `pixel_assembler` with all sprite row slices simultaneously during a display scan, the subsystem uses a two-stage register pipeline that prefetches and latches every required sprite slice whenever `row_addr` advances.
+
+### SPRAM Datapath (`spram_datapath`)
+
+![SPRAM Datapath  (Tap to Expand)](images/spram_datapath.jpg){#fig-spram_dp .lightbox}
+
+1. **Memory Interface (`u_spram`):** Connects the 14-bit address (`addr`), 16-bit write data (`data_in`), and write-enable (`init_we`) directly to the SPRAM block.
+
+2. **Stage 1 — Slice Staging Registers:** As the controller steps through SPRAM addresses for the current row-pair, individual enable signals (`pixel_ff_en[6:0]` and `face_ff_en[7:0]`) capture each 16-bit `rdata` word into dedicated staging flip-flops:
+   * **Gameplay Sprites:** `tens_stage` (3-bit), `ones_stage` (3-bit), `life_stage` (3-bit), `arrow_stage` (16-bit), and `ghost_stage` (16-bit) each capture a single row slice. Because the wizard/cat sprite is 20 pixels wide, its row is split across two 16-bit SPRAM words and captured sequentially into `cat0_stage` (leftmost 4 pixels) and `cat1_stage` (rightmost 16 pixels).
+   * **Game-Over Screens:** The $64 \times 64$ win and lose screens span 64 pixels per row across both the top and bottom halves of the matrix. `g_face_stage` instantiates eight 16-bit registers (`face_stage[127:0]`) to hold four 16-bit words (`q0`–`q3`) for the top-half row and four words for the bottom-half row.
+
+3. **Stage 2 — Row Commit:** Once all reads for the current row-pair complete, `fully_loaded_en` pulses for one cycle to latch all staged slices simultaneously into the output registers (`u_row_commit_ff` and `u_face_commit_ff`). This ensures `pixel_assembler` sees stable, glitch-free row data for the entire duration of the row scan.
+
+### SPRAM Controller (`spram_controller`)
+
+![SPRAM Controller  (Tap to Expand)](images/spram_controller.jpg){#fig-spram_ctrl .lightbox}
+
+The `spram_controller` module is a 3-state finite state machine (FSM) that coordinates boot-time sprite loading and per-row prefetch bursts:
+
+1. **`S0_WAIT` (Power-Up Settling):** Holds control signals idle for 16 clock cycles after `nrst` deasserts to ensure the SPRAM block is ready before writes begin.
+
+2. **`S1_INIT` (SPI Sprite Initialization):** this state recieves sprite data from the MCU and writes it into SPRAM. Once all the sprites are loaded in, `load_done` is asserted to indicate that the initialization is complete and the FSM transitions to `S2_READ`. The controller asserts `init_done` to inform the rest of the system that the SPRAM is ready for gameplay (and to enable display output).
+
+3. **`S2_READ` (Per-Row Prefetch Loop):** Because SPRAM outputs valid read data one clock cycle after an address is presented, the controller alternates between setting `addr` on odd counts and pulsing the corresponding staging flip-flop enable on even counts:
+  * **Gameplay Mode (`15` cycles):** Sequentially fetches each sprite by first passing in the address to SPRAM, and then enabling the specific staging flip-flop before finally pulsing `fully_loaded_en` once done. 
+  * **Win / Lose Screen Mode (`17` cycles):** When `game_over_win` or `game_over_lose` is asserted, the controller switches to fetching eight 16-bit words to cover the whole screen, pulsing `fully_loaded_en` on cycle the final cycle of the burst.
+
+### SPRAM Memory Map
+
+Addresses are constructed via bit-concatenation without multipliers so each sprite's base offset, animation frame, and row index map directly to a 14-bit SPRAM address:
+
+::: {.callout-note collapse="true"}
+## View SPRAM Address Format & Memory Allocation Table
+
+| Sprite / Asset | Address Format (`addr[13:0]`) | Address Range | Words / Row | Description |
+| :--- | :--- | :--- | :---: | :--- |
+| **Digits (`0`–`9`)** | `{7'd0, digit[3:0], digit_row[2:0]}` | `0x000` – `0x04F` | 1 | $3 \times 5$ score and life numerals (bits `[2:0]` used) |
+| **Arrows (`0`–`3`)** | `{7'b1, 1'b0, arrow_dir[1:0], arrow_row[3:0]}` | `0x080` – `0x0BF` | 1 | $12 \times 12$ directional spell prompts (bits `[11:0]` used) |
+| **Ghost Sprite** | `{5'd0, 1'b1, 1'b0, ghost_frame, ghost_row[4:0], 1'b1}` | `0x100` – `0x17F` | 1 | 2-frame animated ghost (16 pixels wide) |
+| **Wizard / Cat Sprite** | `{5'd0, 1'b1, 1'b1, cat_frame, cat_row[4:0], h}` | `0x180` – `0x1FF` | 2 | 2-frame animated character (`h=0` left 4 px, `h=1` right 16 px) |
+| **Lose Screen (`64x64`)** | `{4'd0, 2'b10, half, row_addr[4:0], q[1:0]}` | `0x200` – `0x2FF` | 8 | Full-screen game-over graphic (`q = 0..3`, 4 top + 4 bottom) |
+| **Win Screen (`64x64`)** | `{4'd0, 2'b11, half, row_addr[4:0], q[1:0]}` | `0x300` – `0x3FF` | 8 | Full-screen victory graphic (`q = 0..3`, 4 top + 4 bottom) |
+
+: SPRAM Sprite Address Allocation {#tbl-spram-map tbl-colwidths="[18,32,16,10,24]"}
+
+:::
+
+## LED Matrix Display Driver (HUB75)
+
+1. The `pixel_assembler` module recieves the sprite data for the currently selected rows of the matrix andassembles the pixel data for the HUB75 interface. This module is purely combinational. It produces 2 pixel RGB values (one top and one on the bottom half) to feed into the matrix display driver.
+
+2. The `matrix_driver` module uses a 3 MHz clock to shift in pixel data, latch it, and control the output enable signal to display the selected rows. The module continuously cycles through all 32 row pairs to maintain the display.
+
+ See more on HUB75 LED Matrix displays in the [Design Overview](design_overview.qmd) page.
+
+![Win Frame shown on the LED Matrix](images/win_frame_matrix.png){#fig-win-frame width=30% .lightbox} 

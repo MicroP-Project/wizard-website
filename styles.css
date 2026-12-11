@@ -1,5 +1,21 @@
 /* css styles */
 
+/* Left-align main page content while keeping the top profile header centered */
+main p,
+main h1,
+main h2,
+main h3,
+main ul,
+main ol,
+main table {
+  text-align: left !important;
+}
+
+.about-header,
+.about-header * {
+  text-align: center !important;
+}
+
 /* Team page social links (matches Quarto's jolla about-page buttons) */
 .social-links {
   margin-top: 0.75em;
@@ -32,3 +48,4 @@
 .social-link i.bi {
   margin-right: 0.15em;
 }
+

@@ -60,11 +60,6 @@ Top-level RTL block diagram of the iCE40UP5K FPGA (wizard_top), illustrating the
 :::
 
 
-::: {.callout-note collapse="true"}
-## FSM
-![LED Driver FSM](images/FSM.jpg){#fig-fsm}
-:::
-
 ## Part Orders and BOM
 
 | Item | Quantity | Price | Part number | notes |
