@@ -26,5 +26,54 @@
     "title": "Midpoint Checkoff",
     "section": "Part Orders and BOM",
     "text": "Part Orders and BOM\n\nBill of Materials\n\n\nItem\nQuantity\nPrice\nPart number\nnotes\n\n\n\n\n64x64 RGB LED Matrix\n1\n42.89\nRGB-Matrix-P3.0-64x64\n\n\n\nAccelerometer\n1\nNA\nLIS3DH\nHMC stockroom\n\n\n\nAll parts have arrived."
+  },
+  {
+    "objectID": "final_report/mcu.html",
+    "href": "final_report/mcu.html",
+    "title": "Microcontroller Design Overview",
+    "section": "",
+    "text": "The microcontroller is responsible to take in readings from the LIS3DH accelerometer and the button, converting motion input to the direction of spell casted, determining whether timeout happened, and communicating necessary display information to the FPGA.\nThe microcontroller has two sperate SPI communications set up. SPI 1 is used to communicate with the accelerometer. The accelerometer is configured to sample x, y, and z axis acceleration at 100 Hz. The microcontroller uses this reading in combination with the button input to determine the direction the user swinged in.\nSPI 3 is used to communicate with the FPGA. The microcontroller sends all the information that is necessary for the FPGA to drive the display. This includes in the initialization stage sending in the sprite to be stored in FPGA’s SPRAM unit and updates during the actual gameplay. These updates include the next spell direction generated from the TRNG unit, flags for button has been pressed, timeout happened, correct spell has been casted, and wrong spell has been casted."
+  },
+  {
+    "objectID": "final_report/mcu.html#mcu-overview",
+    "href": "final_report/mcu.html#mcu-overview",
+    "title": "Microcontroller Design Overview",
+    "section": "",
+    "text": "The microcontroller is responsible to take in readings from the LIS3DH accelerometer and the button, converting motion input to the direction of spell casted, determining whether timeout happened, and communicating necessary display information to the FPGA.\nThe microcontroller has two sperate SPI communications set up. SPI 1 is used to communicate with the accelerometer. The accelerometer is configured to sample x, y, and z axis acceleration at 100 Hz. The microcontroller uses this reading in combination with the button input to determine the direction the user swinged in.\nSPI 3 is used to communicate with the FPGA. The microcontroller sends all the information that is necessary for the FPGA to drive the display. This includes in the initialization stage sending in the sprite to be stored in FPGA’s SPRAM unit and updates during the actual gameplay. These updates include the next spell direction generated from the TRNG unit, flags for button has been pressed, timeout happened, correct spell has been casted, and wrong spell has been casted."
+  },
+  {
+    "objectID": "final_report/mcu.html#user-input-interpretation",
+    "href": "final_report/mcu.html#user-input-interpretation",
+    "title": "Microcontroller Design Overview",
+    "section": "User input interpretation",
+    "text": "User input interpretation\nThe user must press the button before each cast. Therefore, the microcontroller start reading accelerations from the accelerometer continuously after the the debounced button input goes to high. As an example, for an user input in the positive y direction starting from rest, the acceleration reading goes from zero to around 1500, then goes to around -3000 when the motion ends. Due to signal integrity issues, the accelerometer reading might jump to an extreme number at times.\nTo register the acceleration reading as a valid user input, the microcontroller must capture four consecutive acceleration reading that pass a set threshold in the specified direction, and then four consecutive acceleration readings that pass a higher threshold in the opposite direction. The design requires four consecutive accelerations to handle the signal integrity issue that was mentioned in the previous paragraph."
+  },
+  {
+    "objectID": "final_report/mcu.html#timeout-logic",
+    "href": "final_report/mcu.html#timeout-logic",
+    "title": "Microcontroller Design Overview",
+    "section": "Timeout logic",
+    "text": "Timeout logic\nThe microcontroller uses TIM2 to enforce the five second round limit. The system clock runs on 80 MHz. With ARR set to 49999 and PSC set to 7999, time takes for timeout to happen is given by:\n\\(T_{timeout} = \\frac{(ARR + 1)(PSC + 1)}{f_{clk}} = 5\\) sec\nWhen interrupt triggers, the interrupt handler sets the time_up flag, which tells the main loop to send a timeout message to the FPGA and start the next round."
+  },
+  {
+    "objectID": "final_report/mcu.html#trng-unit",
+    "href": "final_report/mcu.html#trng-unit",
+    "title": "Microcontroller Design Overview",
+    "section": "TRNG unit",
+    "text": "TRNG unit\nThe True Random Number Generator on the microcontroller is responsible for generating the next required spell cast direction. The generated 32 bit random number is converted into a number between one to four, which can be directly mapped to one of the four directions."
+  },
+  {
+    "objectID": "final_report/design_overview.html",
+    "href": "final_report/design_overview.html",
+    "title": "Design Overview",
+    "section": "",
+    "text": "The high level block diagram of the design is shown in Figure 1.\n\n\n\n\n\n\nFigure 1: Block Diagram of the Design\n\n\n\nThe game logic is split into two parts. The game logic on the MCU is responsible for mapping the user motion into directional input and determining whether the correct spell is casted. The game logic on the FPGA is mainly responsible for tracking the score and life count, as well as determining whether the player won or lost the game.\nThe FPGA is mainly in charge of driving the LED matrix display while the MCU is mainly in charge of interpreting the accelerometer input. The FPGA and MCU communicate through SPI connection.\nThe MCU and FPGA tabs document the specific design of each in greater details."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Wizard Academy Portfolio",
+    "section": "",
+    "text": "THIS IS A SIGN TO BE A WIZARD\n\nAbstract\nWizard Academy (inspired by Halloween 2016 Google Doodle game) is an interactive game in which the player uses a motion-sensing wand to protect a wizard cat from an approaching ghost. A 64 × 64 RGB LED matrix displays the ghost, the cat, and an arrow that tells the player which way to move the wand. The player has five seconds to cast a spell by pressing down the button on the wand and waving the wand in the indicated direction. Each successful spell earns one point, and each ghost that reaches the cat costs one life. The player wins by reaching 42 points and loses when no lives remain.\n\n\nDemo video\n\n\nVideo\nDemo Video of the project"
   }
 ]

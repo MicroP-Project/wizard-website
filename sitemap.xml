@@ -2,10 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://MicroP-Project.github.io/wizard-website/midpoint_checkoff/midpoint.html</loc>
-    <lastmod>2026-11-18T22:20:27.981Z</lastmod>
+    <lastmod>2026-12-11T06:31:15.296Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MicroP-Project.github.io/wizard-website/final_report/team.html</loc>
+    <lastmod>2026-12-11T06:31:15.286Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MicroP-Project.github.io/wizard-website/final_report/mcu.html</loc>
+    <lastmod>2026-12-11T06:31:15.285Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MicroP-Project.github.io/wizard-website/final_report/design_overview.html</loc>
+    <lastmod>2026-12-11T07:06:04.337Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MicroP-Project.github.io/wizard-website/final_report/fpga.html</loc>
+    <lastmod>2026-12-11T06:31:15.285Z</lastmod>
+  </url>
+  <url>
+    <loc>https://MicroP-Project.github.io/wizard-website/final_report/result.html</loc>
+    <lastmod>2026-12-11T06:31:15.286Z</lastmod>
   </url>
   <url>
     <loc>https://MicroP-Project.github.io/wizard-website/index.html</loc>
-    <lastmod>2026-11-18T21:07:43.412Z</lastmod>
+    <lastmod>2026-12-11T06:43:31.408Z</lastmod>
   </url>
 </urlset>
