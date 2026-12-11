@@ -1,0 +1,19 @@
+---
+title: "Meet the Team"
+---
+
+## Ellen Yu
+
+:::: {layout="[30,70]"}
+::: {}
+![](images/ellen_headshot.jpg){fig-alt="Headshot of Ellen Yu"}
+
+<div class="social-links">
+<a href="https://www.linkedin.com/in/ellen-jinghe-yu/" class="social-link"><i class="bi bi-linkedin"></i> LinkedIn</a>
+<a href="https://github.com/Teemooooooooo" class="social-link"><i class="bi bi-github"></i> GitHub</a>
+<a href="https://teemooooooooo.github.io/MicroPs-Portfolio/" class="social-link"><i class="bi bi-globe"></i> Portfolio</a>
+</div>
+:::
+
+Ellen Yu is an Engineering student at [Harvey Mudd College](https://hmc.edu) focusing on Electrical and Computer Engineering. Her interests are in processor architecture, hardware design, and verification. As both an engineer and an artist, she enjoys transforming ideas into thoughtful, functional products.
+::::
